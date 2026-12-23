@@ -31,7 +31,7 @@ export const errors: Record<string, string> = {
   policy: "Sessione non compatibile con la modalità di sola lettura.",
   tool: "Richiesta di strumenti interrotta.",
   turn: "Risposta non disponibile. Controlla connessione e limiti del piano.",
-  runtime: "Node non disponibile. Ricompila con i percorsi aggiornati.",
+  runtime: "Node non disponibile. Controlla PATH o STEAM_EXPLORER_NODE e riavvia Steam.",
   size: "Testo vuoto o troppo lungo. Riduci l’anteprima.",
   busy: "È già in corso una domanda.",
   timeout: "Tempo di risposta scaduto.",

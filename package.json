@@ -1,8 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "prebuild": "node runtime.mjs",
-    "build": "starlight pack",
+    "build": "starlight pack --release",
     "lsp": "starlight lsp",
     "test": "node --test tests/*.test.mjs",
     "prepare": "starlight lsp"

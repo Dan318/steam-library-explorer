@@ -29,25 +29,35 @@ local json=require("json")
 local job
 local function clean()
  if not job then return end
- for _,f in ipairs({"bridge.cjs","runtime.json","input","reply"}) do pcall(fs.remove,job.."/"..f) end
+ for _,f in ipairs({"bridge.cjs","input","reply"}) do pcall(fs.remove,job.."/"..f) end
  pcall(fs.remove,job)
  job=nil
+end
+local function findNode()
+ local override=u.getenv("STEAM_EXPLORER_NODE")
+ if override and override~="" then return override end
+ local standard=(u.getenv("ProgramFiles") or "C:/Program Files").."/nodejs/node.exe"
+ if fs.is_file(standard) then return standard end
+ for part in (u.getenv("PATH") or ""):gmatch("[^;]+") do
+  local path=part:gsub('^"',''):gsub('"$','').."/node.exe"
+  if path:match("^%a:[/\\]") and fs.is_file(path) then return path end
+ end
 end
 local function launch(prompt)
  if type(prompt)~="string" or #prompt==0 or #prompt>48000 then return "size" end
  if job then return "busy" end
- local config=m.assets.read("resources/runtime.json")
- local node=json.decode(config).node
+
+ local node=findNode()
  local tmp=u.getenv("TEMP")
  local function safe(p)
   return p and p:match("^%a:[/\\]") and not p:find('[%%!&|<>^"\r\n]')
  end
- if not safe(tmp) or not safe(node) or not fs.exists(node) then return "runtime" end
+ if not safe(tmp) or not safe(node) or not fs.is_file(node) or not node:lower():match("[/\\]node%.exe$") then return "runtime" end
  local dir=tmp.."/le-"..u.uuid()
  if not fs.create_directory(dir) then return "temp" end
  job=dir
  assert(u.write_file(dir.."/bridge.cjs",m.assets.read("resources/bridge.cjs")))
- assert(u.write_file(dir.."/runtime.json",config))
+
  assert(u.write_file(dir.."/input",prompt))
  local _,status=u.exec('""'..node..'" "'..dir..'/bridge.cjs" start"')
  if status~=0 then clean() return "runtime" end

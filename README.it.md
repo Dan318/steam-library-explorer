@@ -1,8 +1,30 @@
-# Steam Library Explorer 0.6.0
+# Steam Library Explorer 0.6.1
 
 Modulo locale separato per Steam Windows 11.34.72.15 e Millennium 3.8.0. Premi la bussola a sinistra del megafono nella barra superiore di Steam. Se un aggiornamento modifica la barra, resta disponibile il percorso alternativo. Apri le impostazioni di Millennium e cerca Steam Library Explorer (LE). Apri la libreria Steam e premi Aggiorna per ricalcolare i dati. I titoli più recenti sono in cima. La ricerca si combina con il filtro di licenza. Espandi Lista desideri per consultarla. I titoli non presenti nel catalogo locale possono apparire come AppID.
 
 Il plugin usa solo dati già disponibili nel client e nelle cache locali. La scansione è locale. La scheda Chat AI invia a Codex su richiesta esplicita e mantiene una modalità web separata. Explorer non legge credenziali o cookie e non comunica con il plugin overlay. I titoli, le licenze, la wishlist e gli achievement restano in memoria nel pannello. Lo storico locale è descritto sotto. Dopo il caricamento esegue al massimo otto controlli di disponibilità e scrive unicamente indicatori di esito nella console locale.
+
+## Installazione su Windows
+
+1. Installa [Millennium](https://steambrew.app/) e scarica **local.library.explorer.star** dalla [release](https://github.com/Dan318/steam-library-explorer/releases/latest). Non estrarre il file.
+2. Esci completamente da Steam. Copia il file nella cartella **millennium/plugins** dentro Steam, normalmente `C:\Program Files (x86)\Steam\millennium\plugins`. Per aggiornare sostituisci la copia precedente.
+3. Riavvia Steam, attiva Steam Library Explorer in Millennium e premi la bussola accanto al megafono. Il pacchetto sperimentale non è firmato. Puoi usare la libreria e i consigli locali anche senza Codex.
+
+## Configura Codex su ogni PC
+
+Installa [Node.js LTS](https://nodejs.org/) con npm e PATH abilitati. Apri una nuova finestra PowerShell con lo stesso utente Windows che avvia Steam. Installa la [CLI ufficiale](https://github.com/openai/codex) e scegli **Sign in with ChatGPT**.
+
+```powershell
+node --version
+npm.cmd install -g @openai/codex
+codex.cmd --version
+codex.cmd login
+codex.cmd login status
+```
+
+Se hai già codex.exe nel PATH, salta il comando npm e usa codex.exe al posto di codex.cmd. Verifica che lo stato indichi ChatGPT. Non trasferire token o credenziali tra PC. Chiudi completamente e riavvia Steam. In Chat AI deseleziona Includi dati della libreria per la prima prova. Riattiva la casella per i consigli personalizzati.
+
+Per percorsi personalizzati puoi impostare le variabili utente Windows STEAM_EXPLORER_NODE e STEAM_EXPLORER_CODEX sui percorsi completi di node.exe e codex.exe senza virgolette. Usa solo eseguibili attendibili. Riavvia Steam dopo ogni modifica. Il file .star è lo stesso per tutti i PC.
 
 ## Consigli locali
 
@@ -63,10 +85,10 @@ Il campione contiene fino a 12 giochi visibili e, se selezionata, la wishlist li
 
 Ogni domanda usa una sessione effimera separata. Le ultime sei risposte rimangono nel pannello finché è aperto. Non vengono incluse nelle domande successive. Attendi la risposta prima di cambiare scheda. Chiudere la scheda non annulla un invio già effettuato.
 
-Requisiti Windows, Node.js 25 e codex.exe installato con accesso ChatGPT attivo. Controlla con codex login status. Il processo locale usa Codex App Server su stdio, senza porta di ascolto. Il piano ChatGPT determina la disponibilità e i limiti di Codex. Il plugin esclude il login API, richiede il provider OpenAI e la modalità sola lettura, disabilita shell, plugin e ricerca web e interrompe la sessione se riceve richieste di autorizzazione.
+Requisiti Windows, Node.js e Codex CLI installato con accesso ChatGPT attivo. Controlla con codex login status. Il processo locale usa Codex App Server su stdio, senza porta di ascolto. Il piano ChatGPT determina la disponibilità e i limiti di Codex. Il plugin esclude il login API, richiede il provider OpenAI e la modalità sola lettura, disabilita shell, plugin e ricerca web e interrompe la sessione se riceve richieste di autorizzazione.
 
 Il backend scambia testo con il processo Node tramite una cartella temporanea casuale sotto TEMP. Rimuove la domanda dopo la lettura e pulisce i file al termine. Un arresto improvviso può lasciare file. Si applicano anche le impostazioni del client Codex e del servizio OpenAI. Il plugin non salva la chat nello storico della libreria.
 
-La build usa runtime.mjs per rilevare i percorsi locali di Node e Codex. Dopo un aggiornamento che sposta uno dei due eseguibili, ricompila con npm run build e reinstalla il pacchetto. Il file .star è specifico per questa macchina. I sorgenti non includono il runtime.json generato. Per altri computer esegui npm ci e npm run build nella cartella estratta.
+
 
 ChatGPT web rimane disponibile separatamente. Copia e apri ChatGPT sostituisce gli appunti di sistema. Windows può conservarli o sincronizzarli. Cancella bozza non svuota gli appunti.

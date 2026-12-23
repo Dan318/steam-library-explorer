@@ -1,11 +1,11 @@
 [plugin]
 id="local.library.explorer"
 name="Steam Library Explorer"
-version="0.6.0"
+version="0.6.1"
 author="Library Explorer contributors"
-description="Steam library recommendations and optional ChatGPT handoff"
+description="Steam library recommendations and optional Codex chat"
 [assets]
-resources=["resources/**/*"]
+resources=["resources/bridge.cjs"]
 [backend]
 entry="backend/main.lua"
 sources=["backend/**/*.lua"]

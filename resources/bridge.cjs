@@ -4,6 +4,40 @@ const fs = require("node:fs"),
   readline = require("node:readline");
 const dir = __dirname,
   file = (name) => path.join(dir, name);
+function resolveCodex(env, exists = fs.existsSync) {
+  const override = env.STEAM_EXPLORER_CODEX;
+  if (override) {
+    if (
+      !path.win32.isAbsolute(override) ||
+      !/[\\/]codex\.exe$/i.test(override) ||
+      !exists(override)
+    )
+      throw Error("cli");
+    return [override];
+  }
+  const dirs = (env.PATH || env.Path || "")
+    .split(";")
+    .map((d) => d.replace(/^"|"$/g, ""))
+    .filter((d) => /^[A-Za-z]:[\\/]/.test(d));
+  if (env.USERPROFILE)
+    dirs.push(path.win32.join(env.USERPROFILE, ".local", "bin"));
+  if (env.APPDATA) dirs.push(path.win32.join(env.APPDATA, "npm"));
+  for (const d of dirs) {
+    const exe = path.win32.join(d, "codex.exe");
+    if (exists(exe)) return [exe];
+    const cli = path.win32.join(
+      d,
+      "node_modules",
+      "@openai",
+      "codex",
+      "bin",
+      "codex.js",
+    );
+    if (exists(cli)) return [process.execPath, cli];
+  }
+  throw Error("cli");
+}
+module.exports = { resolveCodex };
 function start() {
   const proc = spawn(process.execPath, [__filename, "worker"], {
     cwd: dir,
@@ -38,7 +72,7 @@ function run() {
     process.exit(0);
   }
   process.on("uncaughtException", () => finish(phase));
-  const config = JSON.parse(fs.readFileSync(file("runtime.json"), "utf8"));
+
   const probe = process.argv[2] === "probe";
   const prompt = probe ? "" : fs.readFileSync(file("input"), "utf8");
   if (!probe) fs.unlinkSync(file("input"));
@@ -77,7 +111,8 @@ function run() {
     'model_provider="openai"',
   ])
     args.push("-c", v);
-  child = spawn(config.codex, args, {
+  const [exe, ...prefix] = resolveCodex(env);
+  child = spawn(exe, [...prefix, ...args], {
     cwd: dir,
     env,
     windowsHide: true,
@@ -92,7 +127,7 @@ function run() {
     clientInfo: {
       name: "steam_library_explorer",
       title: "Steam Library Explorer",
-      version: "0.6.0",
+      version: "0.6.1",
     },
   });
   readline.createInterface({ input: child.stdout }).on("line", (line) => {
@@ -156,5 +191,7 @@ function run() {
     }
   });
 }
-if (process.argv[2] === "start") start();
-else run();
+if (require.main === module) {
+  if (process.argv[2] === "start") start();
+  else run();
+}
