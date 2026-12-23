@@ -1,0 +1,8 @@
+node_modules/
+.millennium/
+.luarc.json
+resources/runtime.json
+*.star
+*.zip
+*.log
+.env*

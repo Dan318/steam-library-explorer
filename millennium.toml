@@ -1,0 +1,15 @@
+[plugin]
+id="local.library.explorer"
+name="Steam Library Explorer"
+version="0.6.0"
+author="Library Explorer contributors"
+description="Steam library recommendations and optional ChatGPT handoff"
+[assets]
+resources=["resources/**/*"]
+[backend]
+entry="backend/main.lua"
+sources=["backend/**/*.lua"]
+[frontend]
+entry="frontend/index.tsx"
+[compiler]
+output_path="local.library.explorer.star"

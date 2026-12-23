@@ -1,0 +1,19 @@
+{
+  "private": true,
+  "scripts": {
+    "prebuild": "node runtime.mjs",
+    "build": "starlight pack",
+    "lsp": "starlight lsp",
+    "test": "node --test tests/*.test.mjs",
+    "prepare": "starlight lsp"
+  },
+  "devDependencies": {
+    "@steambrew/starlight": "1.1.7",
+    "@types/react": "19.1.1",
+    "@types/react-dom": "19.1.1",
+    "react": "19.1.1",
+    "react-test-renderer": "19.1.1",
+    "typescript": "5.9.3"
+  },
+  "name": "steam-library-explorer"
+}
