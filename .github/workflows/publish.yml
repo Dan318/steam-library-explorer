@@ -1,0 +1,43 @@
+name: Publish Millennium package
+on:
+  push:
+    branches: [main]
+    paths: [millennium.toml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 25
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npx starlight pack --release
+      - name: Publish tested package and verify public download
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $manifest = Get-Content millennium.toml -Raw
+          if ($manifest -notmatch '(?m)^version\s*=\s*"(\d+\.\d+\.\d+)"') { throw 'Invalid version' }
+          $tag = 'v' + $Matches[1]
+          $file = 'local.library.explorer.star'
+          $hash = (Get-FileHash $file).Hash
+          $notes = Get-Content "releases/$tag.md" -Raw
+          gh release create $tag $file --target $env:GITHUB_SHA --title "Steam Library Explorer $tag" --notes "$notes`n`nSHA256 $hash"
+          if ($LASTEXITCODE) { throw 'Release creation failed' }
+          $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$tag/$file"
+          Invoke-WebRequest $url -OutFile public.star -MaximumRetryCount 4 -RetryIntervalSec 5
+          if ((Get-FileHash public.star).Hash -ne $hash) { throw 'Public download mismatch' }

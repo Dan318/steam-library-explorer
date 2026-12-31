@@ -127,7 +127,7 @@ function run() {
     clientInfo: {
       name: "steam_library_explorer",
       title: "Steam Library Explorer",
-      version: "0.6.1",
+      version: "0.6.2",
     },
   });
   readline.createInterface({ input: child.stdout }).on("line", (line) => {

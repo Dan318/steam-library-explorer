@@ -1,7 +1,7 @@
 [plugin]
 id="local.library.explorer"
 name="Steam Library Explorer"
-version="0.6.1"
+version="0.6.2"
 author="Library Explorer contributors"
 description="Steam library recommendations and optional Codex chat"
 [assets]
