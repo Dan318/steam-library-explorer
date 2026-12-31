@@ -1,4 +1,4 @@
-# Steam Library Explorer 0.6.1
+# Steam Library Explorer 0.6.2
 
 Modulo locale separato per Steam Windows 11.34.72.15 e Millennium 3.8.0. Premi la bussola a sinistra del megafono nella barra superiore di Steam. Se un aggiornamento modifica la barra, resta disponibile il percorso alternativo. Apri le impostazioni di Millennium e cerca Steam Library Explorer (LE). Apri la libreria Steam e premi Aggiorna per ricalcolare i dati. I titoli più recenti sono in cima. La ricerca si combina con il filtro di licenza. Espandi Lista desideri per consultarla. I titoli non presenti nel catalogo locale possono apparire come AppID.
 
